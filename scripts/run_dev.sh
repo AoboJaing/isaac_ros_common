@@ -280,14 +280,17 @@ print_info "Running $CONTAINER_NAME"
 if [[ $VERBOSE -eq 1 ]]; then
     set -x
 fi
+
+WORKSPACES_ROOT="$(realpath "$ISAAC_ROS_DEV_DIR/..")"
+
 docker run -it --rm \
     --privileged \
     --network host \
     --ipc=host \
     ${DOCKER_ARGS[@]} \
-    -v $ISAAC_ROS_DEV_DIR:/workspaces/isaac_ros-dev \
+    -v $WORKSPACES_ROOT:/workspaces \
     -v /etc/localtime:/etc/localtime:ro \
-    -v $ISAAC_ROS_DEV_DIR/../isaac_ros-config/.bashrc_admin:/home/admin/.bashrc \
+    -v $WORKSPACES_ROOT/isaac_ros-config/.bashrc_admin:/home/admin/.bashrc \
     --name "$CONTAINER_NAME" \
     --runtime nvidia \
     --entrypoint /usr/local/bin/scripts/workspace-entrypoint.sh \
