@@ -295,5 +295,6 @@ docker run -it --rm \
     --runtime nvidia \
     --entrypoint /usr/local/bin/scripts/workspace-entrypoint.sh \
     --workdir /workspaces/isaac_ros-dev \
+    -v /dev:/dev \
     $BASE_NAME \
     /bin/bash
