@@ -22,6 +22,26 @@ source $ROOT/utils/print_color.sh
 #
 # CONFIG_BASE_IMAGE_KEY (string, can be empty)
 
+# Read and parse config file if exists
+# Priority:
+#  1) ${ISAAC_ROS_DEV_DIR}/../isaac_ros-config/.isaac_ros_common-config  (workspace-local)
+#  2) ${ROOT}/.isaac_ros_common-config                                  (legacy local)
+#  3) ~/.isaac_ros_common-config                                        (user global)
+
+# ISAAC_ROS_DEV_DIR may be overridden later by -d, so we use ISAAC_ROS_WS as default first.
+ISAAC_ROS_DEV_DIR="${ISAAC_ROS_WS}"
+
+# Try workspace-local config (next to isaac_ros-dev)
+WORKSPACES_ROOT_CANDIDATE=""
+if [[ -n "${ISAAC_ROS_DEV_DIR}" ]]; then
+    WORKSPACES_ROOT_CANDIDATE="$(realpath "${ISAAC_ROS_DEV_DIR}/..")"
+    WS_LOCAL_CONFIG="${WORKSPACES_ROOT_CANDIDATE}/isaac_ros-config/.isaac_ros_common-config"
+    if [[ -f "${WS_LOCAL_CONFIG}" ]]; then
+        . "${WS_LOCAL_CONFIG}"
+    fi
+fi
+
+
 if [[ -f "${ROOT}/.isaac_ros_common-config" ]]; then
     . "${ROOT}/.isaac_ros_common-config"
 fi

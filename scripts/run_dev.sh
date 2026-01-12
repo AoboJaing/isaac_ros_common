@@ -24,6 +24,25 @@ DOCKER_ARGS=()
 #
 # CONFIG_IMAGE_KEY (string, can be empty)
 
+# Read and parse config file if exists
+# Priority:
+#  1) ${ISAAC_ROS_DEV_DIR}/../isaac_ros-config/.isaac_ros_common-config  (workspace-local)
+#  2) ${ROOT}/.isaac_ros_common-config                                  (legacy local)
+#  3) ~/.isaac_ros_common-config                                        (user global)
+
+# ISAAC_ROS_DEV_DIR may be overridden later by -d, so we use ISAAC_ROS_WS as default first.
+ISAAC_ROS_DEV_DIR="${ISAAC_ROS_WS}"
+
+# Try workspace-local config (next to isaac_ros-dev)
+WORKSPACES_ROOT_CANDIDATE=""
+if [[ -n "${ISAAC_ROS_DEV_DIR}" ]]; then
+    WORKSPACES_ROOT_CANDIDATE="$(realpath "${ISAAC_ROS_DEV_DIR}/..")"
+    WS_LOCAL_CONFIG="${WORKSPACES_ROOT_CANDIDATE}/isaac_ros-config/.isaac_ros_common-config"
+    if [[ -f "${WS_LOCAL_CONFIG}" ]]; then
+        . "${WS_LOCAL_CONFIG}"
+    fi
+fi
+
 if [[ -f "${ROOT}/.isaac_ros_common-config" ]]; then
     . "${ROOT}/.isaac_ros_common-config"
 fi
@@ -41,7 +60,6 @@ if [[ ! -z "${CONFIG_IMAGE_KEY}" ]]; then
     IMAGE_KEY=$CONFIG_IMAGE_KEY
 fi
 
-ISAAC_ROS_DEV_DIR="${ISAAC_ROS_WS}"
 SKIP_IMAGE_BUILD=0
 VERBOSE=0
 VALID_ARGS=$(getopt -o hvd:i:ba: --long help,verbose,isaac_ros_dev_dir:,image_key:,skip_image_build,docker_arg: -- "$@")
@@ -288,13 +306,10 @@ docker run -it --rm \
     --network host \
     --ipc=host \
     ${DOCKER_ARGS[@]} \
-    -v $WORKSPACES_ROOT:/workspaces \
     -v /etc/localtime:/etc/localtime:ro \
-    -v $WORKSPACES_ROOT/isaac_ros-config/.bashrc_admin:/home/admin/.bashrc \
     --name "$CONTAINER_NAME" \
     --runtime nvidia \
     --entrypoint /usr/local/bin/scripts/workspace-entrypoint.sh \
     --workdir /workspaces/isaac_ros-dev \
-    -v /dev:/dev \
     $BASE_NAME \
     /bin/bash
